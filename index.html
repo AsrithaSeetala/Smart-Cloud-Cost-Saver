@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Cloud Cost Saver &amp; Governance Assistant</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  background: #F5F7FA; color: #232F3E; font-size: 15px;
+}
+#app { display: flex; min-height: 100vh; }
+#sidebar {
+  width: 270px; flex: 0 0 270px; background: #232F3E; color: #E8ECF1;
+  padding: 22px 16px; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+#sidebar * { color: #E8ECF1; }
+#main { flex: 1 1 auto; min-width: 0; padding: 24px 32px 40px 32px; }
+.sidebar-title { font-size: 1.4rem; font-weight: 700; color: #FFFFFF !important; }
+.sidebar-caption { font-size: 0.8rem; color: #AAB4C0 !important; margin: 4px 0 16px 0; }
+.nav-label { font-size: 0.8rem; margin: 6px 0 6px 2px; color: #AAB4C0 !important; }
+.nav-btn {
+  display: block; width: 100%; text-align: left; background: transparent; border: 0;
+  border-left: 4px solid transparent; border-radius: 6px; padding: 9px 12px; margin-bottom: 4px;
+  font-size: 0.95rem; cursor: pointer; font-family: inherit;
+}
+.nav-btn:hover { background: rgba(255,255,255,0.08); }
+.nav-btn.active { background: rgba(255,153,0,0.18); border-left-color: #FF9900; font-weight: 600; }
+.sidebar-hr { border: 0; border-top: 1px solid rgba(255,255,255,0.18); margin: 16px 0; }
+.sidebar-stat { background: rgba(255,255,255,0.08); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; }
+.sidebar-stat b { color: #FF9900 !important; font-size: 1.15rem; }
+.reset-btn {
+  background: #FFFFFF; color: #232F3E !important; border: 1px solid #C9D1DB; border-radius: 8px;
+  padding: 7px 14px; font-size: 0.9rem; cursor: pointer; font-family: inherit;
+}
+#sidebar .reset-btn { color: #232F3E; }
+.reset-btn:hover { border-color: #FF9900; }
+
+.hero {
+  background: linear-gradient(135deg, #232F3E 0%, #37475A 60%, #FF9900 160%);
+  border-radius: 16px; padding: 28px 32px; margin-bottom: 22px;
+  box-shadow: 0 6px 18px rgba(35,47,62,0.25);
+}
+.hero h1 { color: #FFFFFF; margin: 0; font-size: 2rem; font-weight: 700; }
+.hero-badge { display:inline-block; background: rgba(255,153,0,0.18); color:#FFB84D; border:1px solid rgba(255,153,0,0.6); border-radius:999px; padding:3px 12px; font-size:0.72rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:10px; }
+.hero p { color: #D5DBE3; margin: 6px 0 0 0; font-size: 1rem; }
+.grid { display: grid; gap: 16px; margin-bottom: 8px; }
+.grid.k5 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.grid.k6 { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.grid.k4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.cols2 { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+.cols2 > div { min-width: 0; }
+.kpi-card {
+  background: #FFFFFF; border-radius: 12px; padding: 16px 18px;
+  box-shadow: 0 2px 10px rgba(35,47,62,0.12);
+  border-left: 6px solid #FF9900; margin-bottom: 12px; min-height: 108px; min-width: 0;
+}
+.kpi-label { color: #6B7685; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.kpi-value { color: #232F3E; font-size: 1.8rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.kpi-sub { color: #8892A0; font-size: 0.78rem; margin-top: 2px; }
+.section-header {
+  color: #232F3E; font-size: 1.25rem; font-weight: 700; border-bottom: 3px solid #FF9900;
+  display: inline-block; padding-bottom: 3px; margin: 18px 0 12px 0;
+}
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; color: #FFFFFF; font-size: 0.75rem; font-weight: 600; }
+.ai-card {
+  background: linear-gradient(135deg, #FFF8EC 0%, #FFFFFF 100%); border-radius: 12px; padding: 18px 20px;
+  border: 1px solid #FFD699; border-left: 6px solid #FF9900; box-shadow: 0 2px 10px rgba(35,47,62,0.10);
+}
+.ai-card .ai-title { color: #232F3E; font-weight: 700; font-size: 1.05rem; margin-bottom: 8px; }
+.ai-card .ai-body { color: #2B3643; font-size: 0.95rem; line-height: 1.55; }
+.ai-card .ai-tag { color: #8892A0; font-size: 0.75rem; margin-top: 10px; }
+.caption { color: #6B7685; font-size: 0.82rem; }
+.captions { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-top: 4px; }
+.msg { border-radius: 8px; padding: 12px 16px; margin: 8px 0 14px 0; font-size: 0.95rem; }
+.msg.info { background: #E8F1FB; color: #1B4F8A; }
+.msg.success { background: #E3F4EA; color: #1E6B40; }
+.chart { width: 100%; min-height: 200px; }
+.chart-note { color: #6B7685; background: #FFFFFF; border: 1px dashed #C9D1DB; border-radius: 8px; padding: 24px; text-align: center; font-size: 0.9rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px 0; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; background: #FFFFFF; border: 1px solid #C9D1DB;
+  border-radius: 999px; padding: 4px 12px; font-size: 0.85rem; cursor: pointer; user-select: none;
+}
+.chip.on { border-color: #FF9900; background: #FFF4E0; }
+.chip input { accent-color: #FF9900; margin: 0; }
+.filter-label { font-size: 0.85rem; color: #6B7685; font-weight: 600; margin-top: 8px; }
+.tbl-wrap { overflow-x: auto; background: #FFFFFF; border-radius: 12px; box-shadow: 0 2px 10px rgba(35,47,62,0.10); margin-bottom: 16px; }
+table.tbl { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+.tbl th { background: #EEF1F5; color: #232F3E; text-align: left; padding: 10px 12px; font-weight: 600; white-space: nowrap; }
+.tbl td { padding: 8px 12px; border-top: 1px solid #E3E8EF; white-space: nowrap; }
+.tbl td.num, .tbl th.num { text-align: right; }
+.bar-cell { display: flex; align-items: center; gap: 8px; min-width: 170px; }
+.bar-track { flex: 1 1 auto; height: 8px; background: #E3E8EF; border-radius: 4px; overflow: hidden; min-width: 60px; }
+.bar-fill { height: 100%; background: #FF9900; border-radius: 4px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid #D5DBE3; margin-bottom: 10px; flex-wrap: wrap; }
+.tab-btn { background: transparent; border: 0; border-bottom: 3px solid transparent; padding: 8px 16px; cursor: pointer; font-size: 0.95rem; color: #6B7685; font-family: inherit; }
+.tab-btn.active { color: #232F3E; font-weight: 600; border-bottom-color: #FF9900; }
+.btn {
+  background: #FFFFFF; color: #232F3E; border: 1px solid #C9D1DB; border-radius: 8px;
+  padding: 6px 12px; font-size: 0.85rem; cursor: pointer; font-family: inherit;
+}
+.btn:hover:not(:disabled) { border-color: #FF9900; color: #B36B00; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.arow, .ahead { display: grid; gap: 10px; align-items: center; grid-template-columns: 3fr 2fr 1.6fr 1.3fr 3fr; padding: 8px 4px; }
+.arow { border-top: 1px solid #E3E8EF; }
+.ahead { font-size: 0.8rem; color: #6B7685; }
+.abtns { display: flex; gap: 6px; flex-wrap: wrap; }
+.aname { overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+  #app { flex-direction: column; }
+  #sidebar { width: 100%; flex: 0 0 auto; height: auto; position: static; padding: 12px 14px; overflow: visible; }
+  #sidebar .nav-label { display: none; }
+  #nav { display: flex; flex-wrap: wrap; gap: 4px; }
+  .nav-btn { width: auto; margin-bottom: 0; padding: 7px 10px; font-size: 0.85rem; }
+  .sidebar-hr { margin: 10px 0; }
+  .side-stats { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+  .side-stats .sidebar-stat { margin-bottom: 0; flex: 1 1 140px; }
+  #main { padding: 16px 14px 32px 14px; }
+  .hero h1 { font-size: 1.5rem; }
+}
+@media (max-width: 700px) {
+  .cols2 { grid-template-columns: 1fr; }
+  .arow { grid-template-columns: 1fr 1fr; }
+  .ahead { display: none; }
+}
+
+/* Governance rating */
+.gov-row { display: flex; gap: 16px; align-items: stretch; }
+.gov-gauge { flex: 1 1 0; min-width: 0; }
+.gov-card {
+  flex: 0 0 210px; background: #FFFFFF; border-radius: 12px; padding: 14px 16px;
+  box-shadow: 0 2px 10px rgba(35,47,62,0.12); text-align: center;
+}
+.gov-card .gc-label { color: #6B7685; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.rating-pill { display: inline-block; border-radius: 999px; padding: 4px 16px; font-weight: 700; color: #FFFFFF; }
+.rating-pill.lg { font-size: 1.15rem; margin: 8px 0 4px 0; }
+.rating-pill.sm { font-size: 0.7rem; padding: 1px 10px; margin-top: 3px; }
+.gov-card .gc-score { color: #232F3E; font-size: 1.3rem; font-weight: 700; }
+.gov-legend { margin-top: 10px; text-align: left; font-size: 0.75rem; color: #6B7685; }
+.gov-legend div { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+.gov-legend .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 10px; }
+@media (max-width: 700px) {
+  .gov-row { flex-direction: column; }
+  .gov-card { flex: 0 0 auto; }
+}
+
+/* Why it matters */
+.why-card {
+  background: #FFFFFF; border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(35,47,62,0.10);
+  border: 1px solid #E3E8EF; border-left: 6px solid #FF9900;
+}
+.why-card.problem { border-left-color: #D64545; }
+.why-card.solution { border-left-color: #2E9E5B; }
+.why-card .why-title { color: #232F3E; font-weight: 700; font-size: 1.05rem; margin-bottom: 8px; }
+.why-card .why-body { color: #2B3643; font-size: 0.95rem; line-height: 1.55; }
+.why-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.why-pill { display: inline-block; background: #E3F4EA; color: #1E6B40; border: 1px solid #2E9E5B; border-radius: 999px; padding: 4px 14px; font-weight: 600; font-size: 0.85rem; }
+.why-plus { color: #6B7685; font-weight: 700; }
+
+/* Savings journey */
+.journey { display: flex; align-items: stretch; gap: 0; margin-bottom: 8px; }
+.j-step {
+  flex: 1 1 0; min-width: 0; background: #FFFFFF; border-radius: 12px; padding: 12px 10px;
+  box-shadow: 0 2px 10px rgba(35,47,62,0.12); border-top: 5px solid #FF9900; text-align: center;
+}
+.j-num { display: inline-block; width: 24px; height: 24px; line-height: 24px; border-radius: 50%; color: #FFFFFF; font-weight: 700; font-size: 0.8rem; }
+.j-icon { font-size: 1.4rem; margin-top: 4px; }
+.j-title { color: #232F3E; font-weight: 700; font-size: 0.85rem; margin-top: 2px; }
+.j-value { color: #232F3E; font-weight: 700; font-size: 1.2rem; margin-top: 6px; overflow-wrap: anywhere; }
+.j-count { color: #6B7685; font-size: 0.78rem; }
+.j-bar { height: 6px; background: #E3E8EF; border-radius: 3px; overflow: hidden; margin-top: 8px; }
+.j-bar > div { height: 100%; border-radius: 3px; }
+.j-pct { color: #6B7685; font-size: 0.75rem; margin-top: 3px; }
+.j-arrow { flex: 0 0 22px; align-self: center; text-align: center; color: #8892A0; font-size: 1.3rem; font-weight: 700; }
+.j-arrow .j-av { display: none; }
+@media (max-width: 900px) {
+  .journey { flex-direction: column; }
+  .j-arrow { flex: 0 0 auto; padding: 4px 0; }
+  .j-arrow .j-ah { display: none; }
+  .j-arrow .j-av { display: inline; }
+}
+
+/* Footer */
+.app-footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid #D5DBE3; text-align: center; color: #6B7685; font-size: 0.82rem; }
+.app-footer b { color: #FF9900; }
+.donut-card { background:#FFFFFF; border-radius:14px; box-shadow:0 2px 12px rgba(35,47,62,0.10); padding:24px; margin-bottom:16px; max-width:640px; }
+.donut-title { color:#232F3E; font-weight:700; font-size:1.05rem; margin:0 0 2px 0; }
+.donut-sub { color:#6B7685; font-size:0.82rem; margin-bottom:12px; }
+@media (max-width:600px) { .donut-card { max-width:none; padding:16px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar"></aside>
+  <main id="main"></main>
+</div>
+<script>
+'use strict';
+
+/* ======================================================================
+ * 1. Constants
+ * ==================================================================== */
+var REQUIRED_TAGS = ['Owner', 'CostCenter', 'Environment'];
+var WASTE_CATEGORIES = ['Idle EC2', 'Unattached EBS', 'Unused Elastic IP', 'Old Snapshots'];
+var APPROVAL_STATUSES = ['Pending', 'Approved', 'Rejected', 'Escalated'];
+
+var OWNERSHIP_RULES = [
+  ['payments', 'Payments Team', 92, 'CC-PAY-1001', 'Payments'],
+  ['checkout', 'Checkout Team', 88, 'CC-PAY-1002', 'Payments'],
+  ['auth', 'Identity Team', 85, 'CC-SEC-2001', 'CRM'],
+  ['crm', 'CRM Team', 83, 'CC-CRM-3001', 'CRM'],
+  ['billing', 'Billing Team', 81, 'CC-BIL-4001', 'Billing'],
+  ['data', 'Data Platform Team', 80, 'CC-DAT-5001', 'Analytics'],
+  ['analytics', 'Analytics Team', 79, 'CC-ANL-5002', 'Analytics'],
+  ['ml', 'ML Platform Team', 78, 'CC-ANL-5003', 'Analytics'],
+  ['inventory', 'Inventory Team', 76, 'CC-INV-6001', 'Inventory'],
+  ['web', 'Web Frontend Team', 75, 'CC-CRM-3002', 'CRM']
+];
+var DEFAULT_OWNER = 'Unassigned - Review Needed';
+var DEFAULT_COST_CENTER = 'Unassigned - Review Needed';
+var DEFAULT_APPLICATION = 'Unmapped';
+var DEFAULT_CONFIDENCE = 20;
+var CONFIDENCE_GREEN_ABOVE = 90;
+var CONFIDENCE_YELLOW_LOWER = 70;
+var HEALTH_SCORE_WEIGHTS = { tag_compliance: 40, missing_owner: 20, pending_approvals: 20, untagged_production: 20 };
+var CYCLE_TIME_ASSUMPTIONS = { manual_baseline_days: 10, automated_days: 2 };
+var TOTAL_SAVINGS_TARGET = 25000.0;
+
+var COLORS = {
+  primary: '#1F77B4', accent: '#FF9900', background: '#F5F7FA', text: '#232F3E',
+  green: '#2E9E5B', yellow: '#E6B800', red: '#D64545', blue: '#3B82F6', gray: '#8892A0',
+  status: { Pending: '#E6B800', Approved: '#2E9E5B', Rejected: '#D64545', Escalated: '#FF9900' },
+  category: { 'Idle EC2': '#3B82F6', 'Unattached EBS': '#8B5CF6', 'Unused Elastic IP': '#14B8A6', 'Old Snapshots': '#F97316' }
+};
+
+var VIEWS = [
+  'Executive Dashboard', 'Cloud Waste Detection', 'Tag Governance',
+  'Ownership Intelligence', 'Approval Workflow', 'Savings Realization'
+];
+
+var AI_SUMMARY_TEMPLATE_NOTE = 'AI-generated (offline, rule-based)';
+
+/* ======================================================================
+ * 2. Sample data
+ * ==================================================================== */
+var TEAMS = {
+  pay: ['Payments Team', 'CC-PAY-1001'],
+  chk: ['Checkout Team', 'CC-PAY-1002'],
+  auth: ['Identity Team', 'CC-SEC-2001'],
+  crm: ['CRM Team', 'CC-CRM-3001'],
+  web: ['Web Frontend Team', 'CC-CRM-3002'],
+  bil: ['Billing Team', 'CC-BIL-4001'],
+  dat: ['Data Platform Team', 'CC-DAT-5001'],
+  anl: ['Analytics Team', 'CC-ANL-5002'],
+  ml: ['ML Platform Team', 'CC-ANL-5003'],
+  inv: ['Inventory Team', 'CC-INV-6001']
+};
+var ENVS = { P: 'Production', S: 'Staging', D: 'Development' };
+
+// [name, type, application, team, env, is_idle, gap]
+var RESOURCE_SPECS = [
+  // EC2 (35)
+  ['ec2-prod-payments-01', 'EC2', 'Payments', 'pay', 'P', true, 'O'],
+  ['ec2-prod-payments-02', 'EC2', 'Payments', 'pay', 'P', false, ''],
+  ['ec2-prod-checkout-01', 'EC2', 'Payments', 'chk', 'P', false, ''],
+  ['ec2-stg-checkout-02', 'EC2', 'Payments', 'chk', 'S', true, ''],
+  ['ec2-prod-auth-01', 'EC2', 'CRM', 'auth', 'P', false, 'O'],
+  ['ec2-prod-crm-01', 'EC2', 'CRM', 'crm', 'P', false, ''],
+  ['ec2-prod-crm-02', 'EC2', 'CRM', 'crm', 'P', true, ''],
+  ['ec2-stg-crm-03', 'EC2', 'CRM', 'crm', 'S', true, 'O'],
+  ['ec2-prod-web-01', 'EC2', 'CRM', 'web', 'P', false, ''],
+  ['ec2-prod-web-02', 'EC2', 'CRM', 'web', 'P', false, 'OC'],
+  ['ec2-dev-web-03', 'EC2', 'CRM', 'web', 'D', true, ''],
+  ['ec2-prod-billing-01', 'EC2', 'Billing', 'bil', 'P', false, ''],
+  ['ec2-prod-billing-02', 'EC2', 'Billing', 'bil', 'P', true, ''],
+  ['ec2-stg-billing-03', 'EC2', 'Billing', 'bil', 'S', false, 'E'],
+  ['ec2-prod-data-01', 'EC2', 'Analytics', 'dat', 'P', false, 'C'],
+  ['ec2-prod-data-02', 'EC2', 'Analytics', 'dat', 'P', true, 'O'],
+  ['ec2-dev-data-03', 'EC2', 'Analytics', 'dat', 'D', true, ''],
+  ['ec2-prod-analytics-01', 'EC2', 'Analytics', 'anl', 'P', false, ''],
+  ['ec2-stg-analytics-02', 'EC2', 'Analytics', 'anl', 'S', true, ''],
+  ['ec2-prod-ml-01', 'EC2', 'Analytics', 'ml', 'P', false, 'C'],
+  ['ec2-dev-ml-02', 'EC2', 'Analytics', 'ml', 'D', true, ''],
+  ['ec2-prod-inventory-01', 'EC2', 'Inventory', 'inv', 'P', false, ''],
+  ['ec2-prod-inventory-02', 'EC2', 'Inventory', 'inv', 'P', true, 'U'],
+  ['ec2-stg-inventory-03', 'EC2', 'Inventory', 'inv', 'S', false, ''],
+  ['ec2-prod-payments-03', 'EC2', 'Payments', 'pay', 'P', true, ''],
+  ['ec2-dev-payments-04', 'EC2', 'Payments', 'pay', 'D', false, ''],
+  ['ec2-prod-crm-04', 'EC2', 'CRM', 'crm', 'P', false, 'OCE'],
+  ['ec2-prod-billing-04', 'EC2', 'Billing', 'bil', 'P', false, 'OCE'],
+  ['ec2-prod-analytics-03', 'EC2', 'Analytics', 'anl', 'P', true, ''],
+  ['ec2-dev-auth-02', 'EC2', 'CRM', 'auth', 'D', false, 'C'],
+  ['ec2-stg-web-04', 'EC2', 'CRM', 'web', 'S', false, ''],
+  ['ec2-prod-data-04', 'EC2', 'Analytics', 'dat', 'P', false, 'E'],
+  ['ec2-dev-inventory-04', 'EC2', 'Inventory', 'inv', 'D', true, 'O'],
+  ['ec2-prod-checkout-03', 'EC2', 'Payments', 'chk', 'P', true, ''],
+  ['ec2-stg-ml-03', 'EC2', 'Analytics', 'ml', 'S', true, ''],
+  // EBS (30)
+  ['ebs-vol-payments-01', 'EBS', 'Payments', 'pay', 'P', false, ''],
+  ['ebs-vol-payments-02', 'EBS', 'Payments', 'pay', 'P', false, 'C'],
+  ['ebs-vol-checkout-03', 'EBS', 'Payments', 'chk', 'P', false, ''],
+  ['ebs-vol-auth-04', 'EBS', 'CRM', 'auth', 'S', false, ''],
+  ['ebs-vol-crm-05', 'EBS', 'CRM', 'crm', 'P', false, 'E'],
+  ['ebs-vol-crm-06', 'EBS', 'CRM', 'crm', 'D', false, 'O'],
+  ['ebs-vol-web-07', 'EBS', 'CRM', 'web', 'P', false, ''],
+  ['ebs-vol-billing-07', 'EBS', 'Billing', 'bil', 'P', false, ''],
+  ['ebs-vol-billing-08', 'EBS', 'Billing', 'bil', 'P', false, 'OCE'],
+  ['ebs-vol-billing-09', 'EBS', 'Billing', 'bil', 'S', false, ''],
+  ['ebs-vol-data-10', 'EBS', 'Analytics', 'dat', 'P', false, 'O'],
+  ['ebs-vol-data-11', 'EBS', 'Analytics', 'dat', 'D', false, 'E'],
+  ['ebs-vol-analytics-12', 'EBS', 'Analytics', 'anl', 'P', false, ''],
+  ['ebs-vol-analytics-13', 'EBS', 'Analytics', 'anl', 'S', false, 'C'],
+  ['ebs-vol-ml-14', 'EBS', 'Analytics', 'ml', 'P', false, ''],
+  ['ebs-vol-ml-15', 'EBS', 'Analytics', 'ml', 'D', false, ''],
+  ['ebs-vol-inventory-16', 'EBS', 'Inventory', 'inv', 'P', false, ''],
+  ['ebs-vol-inventory-17', 'EBS', 'Inventory', 'inv', 'P', false, 'U'],
+  ['ebs-vol-inventory-18', 'EBS', 'Inventory', 'inv', 'S', false, ''],
+  ['ebs-vol-payments-19', 'EBS', 'Payments', 'pay', 'D', false, ''],
+  ['ebs-vol-checkout-20', 'EBS', 'Payments', 'chk', 'S', false, 'O'],
+  ['ebs-vol-web-21', 'EBS', 'CRM', 'web', 'D', false, ''],
+  ['ebs-vol-auth-22', 'EBS', 'CRM', 'auth', 'P', false, ''],
+  ['ebs-vol-crm-23', 'EBS', 'CRM', 'crm', 'S', false, ''],
+  ['ebs-vol-data-24', 'EBS', 'Analytics', 'dat', 'P', false, 'OC'],
+  ['ebs-vol-analytics-25', 'EBS', 'Analytics', 'anl', 'P', false, ''],
+  ['ebs-vol-billing-26', 'EBS', 'Billing', 'bil', 'D', false, ''],
+  ['ebs-vol-ml-27', 'EBS', 'Analytics', 'ml', 'S', false, ''],
+  ['ebs-vol-inventory-28', 'EBS', 'Inventory', 'inv', 'D', false, ''],
+  ['ebs-vol-payments-29', 'EBS', 'Payments', 'pay', 'P', false, ''],
+  // Elastic IP (15)
+  ['eip-payments-01', 'Elastic IP', 'Payments', 'pay', 'P', false, ''],
+  ['eip-checkout-02', 'Elastic IP', 'Payments', 'chk', 'P', false, ''],
+  ['eip-auth-03', 'Elastic IP', 'CRM', 'auth', 'P', false, 'O'],
+  ['eip-crm-04', 'Elastic IP', 'CRM', 'crm', 'P', false, 'C'],
+  ['eip-web-05', 'Elastic IP', 'CRM', 'web', 'S', false, ''],
+  ['eip-billing-06', 'Elastic IP', 'Billing', 'bil', 'P', false, 'C'],
+  ['eip-billing-07', 'Elastic IP', 'Billing', 'bil', 'D', false, ''],
+  ['eip-data-08', 'Elastic IP', 'Analytics', 'dat', 'P', false, ''],
+  ['eip-analytics-03', 'Elastic IP', 'Analytics', 'anl', 'P', false, ''],
+  ['eip-analytics-09', 'Elastic IP', 'Analytics', 'anl', 'S', false, 'E'],
+  ['eip-ml-10', 'Elastic IP', 'Analytics', 'ml', 'D', false, ''],
+  ['eip-inventory-11', 'Elastic IP', 'Inventory', 'inv', 'P', false, ''],
+  ['eip-inventory-12', 'Elastic IP', 'Inventory', 'inv', 'S', false, 'U'],
+  ['eip-crm-13', 'Elastic IP', 'CRM', 'crm', 'D', false, ''],
+  ['eip-payments-14', 'Elastic IP', 'Payments', 'pay', 'S', false, ''],
+  // Snapshots (20)
+  ['snap-payments-2023-03', 'Snapshot', 'Payments', 'pay', 'P', false, ''],
+  ['snap-checkout-2023-06', 'Snapshot', 'Payments', 'chk', 'P', false, 'C'],
+  ['snap-auth-2023-02', 'Snapshot', 'CRM', 'auth', 'S', false, ''],
+  ['snap-crm-2023-04', 'Snapshot', 'CRM', 'crm', 'P', false, ''],
+  ['snap-crm-2022-11', 'Snapshot', 'CRM', 'crm', 'D', false, 'O'],
+  ['snap-web-2023-01', 'Snapshot', 'CRM', 'web', 'S', false, ''],
+  ['snap-billing-2023-05', 'Snapshot', 'Billing', 'bil', 'P', false, ''],
+  ['snap-billing-2022-12', 'Snapshot', 'Billing', 'bil', 'P', false, 'OCE'],
+  ['snap-data-2023-02', 'Snapshot', 'Analytics', 'dat', 'P', false, ''],
+  ['snap-data-2022-10', 'Snapshot', 'Analytics', 'dat', 'D', false, 'E'],
+  ['snap-analytics-2023-07', 'Snapshot', 'Analytics', 'anl', 'P', false, ''],
+  ['snap-analytics-2022-09', 'Snapshot', 'Analytics', 'anl', 'S', false, ''],
+  ['snap-ml-2023-03', 'Snapshot', 'Analytics', 'ml', 'D', false, ''],
+  ['snap-ml-2023-08', 'Snapshot', 'Analytics', 'ml', 'P', false, 'C'],
+  ['snap-inventory-2023-01', 'Snapshot', 'Inventory', 'inv', 'P', false, ''],
+  ['snap-inventory-2022-08', 'Snapshot', 'Inventory', 'inv', 'S', false, 'O'],
+  ['snap-inventory-2023-04', 'Snapshot', 'Inventory', 'inv', 'D', false, ''],
+  ['snap-payments-2022-12', 'Snapshot', 'Payments', 'pay', 'D', false, ''],
+  ['snap-checkout-2023-02', 'Snapshot', 'Payments', 'chk', 'S', false, ''],
+  ['snap-web-2022-10', 'Snapshot', 'CRM', 'web', 'P', false, '']
+];
+
+var ID_PREFIX = { 'EC2': 'i', 'EBS': 'vol', 'Elastic IP': 'eipalloc', 'Snapshot': 'snap' };
+var COST_RANGES = {
+  'EC2': [300.0, 1500.0],
+  'EC2-idle': [1400.0, 2500.0],
+  'EBS': [40.0, 600.0],
+  'Elastic IP': [3.6, 40.0],
+  'Snapshot': [20.0, 400.0]
+};
+
+var UNATTACHED_EBS_NAMES = [
+  'ebs-vol-payments-01', 'ebs-vol-payments-02', 'ebs-vol-checkout-03',
+  'ebs-vol-crm-05', 'ebs-vol-billing-08', 'ebs-vol-data-10',
+  'ebs-vol-analytics-12', 'ebs-vol-ml-14', 'ebs-vol-inventory-17',
+  'ebs-vol-web-21'
+];
+var UNUSED_EIP_NAMES = [
+  'eip-payments-01', 'eip-auth-03', 'eip-crm-04', 'eip-billing-06',
+  'eip-data-08', 'eip-analytics-09', 'eip-ml-10', 'eip-inventory-12'
+];
+var OLD_SNAPSHOT_NAMES = [
+  'snap-payments-2023-03', 'snap-checkout-2023-06', 'snap-auth-2023-02',
+  'snap-crm-2022-11', 'snap-billing-2022-12', 'snap-data-2022-10',
+  'snap-analytics-2022-09', 'snap-inventory-2022-08', 'snap-web-2022-10',
+  'snap-payments-2022-12'
+];
+var WASTE_FRACTIONS = {
+  'Unattached EBS': [0.9, 0.95, 1.0],
+  'Unused Elastic IP': [1.0],
+  'Old Snapshots': [0.5, 0.6, 0.75, 0.9, 1.0]
+};
+var REALIZED_FRACTIONS = [0.6, 0.7, 0.8, 0.9, 1.0];
+
+/* ======================================================================
+ * 3. Small helpers
+ * ==================================================================== */
+function round2(x) { return Math.round(x * 100) / 100; }
+
+function cmpStr(a, b) {
+  a = String(a); b = String(b);
+  return a < b ? -1 : (a > b ? 1 : 0);
+}
+
+function sumArr(arr) {
+  var s = 0;
+  for (var i = 0; i < arr.length; i++) { s += arr[i]; }
+  return s;
+}
+
+function escapeHtml(value) {
+  return String(value === null || value === undefined ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function fmtMoney(x) {
+  var n = Number(x);
+  if (!isFinite(n)) { return '$0'; }
+  var r = Math.round(n);
+  if (r === 0) { r = 0; }
+  return '$' + r.toLocaleString('en-US');
+}
+
+function fmtMoney2(x) {
+  var n = Number(x);
+  if (!isFinite(n)) { return '$0.00'; }
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fmtInt(x) { return Number(x).toLocaleString('en-US'); }
+
+function mulberry32(seed) {
+  var a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ======================================================================
+ * 4. Data generation
+ * ==================================================================== */
+function generateResources() {
+  var rng = mulberry32(42);
+  var rows = [];
+  for (var idx = 0; idx < RESOURCE_SPECS.length; idx++) {
+    var s = RESOURCE_SPECS[idx];
+    var name = s[0], rtype = s[1], app = s[2], team = s[3], env = s[4], idle = s[5], gap = s[6];
+    var owner = TEAMS[team][0];
+    var costCenter = TEAMS[team][1];
+    var environment = ENVS[env];
+    if (gap.indexOf('U') >= 0) { owner = 'unknown'; }
+    if (gap.indexOf('O') >= 0) { owner = ''; }
+    if (gap.indexOf('C') >= 0) { costCenter = ''; }
+    if (gap.indexOf('E') >= 0) { environment = ''; }
+    var range = COST_RANGES[(rtype === 'EC2' && idle) ? 'EC2-idle' : rtype];
+    var cost = round2(range[0] + (range[1] - range[0]) * rng());
+    var hex = (0x1A2B00 + idx * 37).toString(16);
+    while (hex.length < 8) { hex = '0' + hex; }
+    rows.push({
+      resource_id: ID_PREFIX[rtype] + '-' + hex,
+      resource_name: name,
+      resource_type: rtype,
+      monthly_cost: cost,
+      Application: app,
+      Owner: owner,
+      CostCenter: costCenter,
+      Environment: environment,
+      is_idle: !!idle
+    });
+  }
+  return rows;
+}
+
+function argMax(arr) {
+  var best = 0;
+  for (var i = 1; i < arr.length; i++) {
+    if (arr[i] > arr[best]) { best = i; }
+  }
+  return best;
+}
+
+function generateWasteItems(resources) {
+  var target = TOTAL_SAVINGS_TARGET;
+  var idleRows = [];
+  var i;
+  for (i = 0; i < resources.length; i++) {
+    if (resources[i].resource_type === 'EC2' && resources[i].is_idle === true) {
+      idleRows.push({ r: resources[i], cat: 'Idle EC2' });
+    }
+  }
+  var byName = {};
+  for (i = 0; i < resources.length; i++) { byName[resources[i].resource_name] = resources[i]; }
+
+  var otherRows = [];
+  var groups = [
+    ['Unattached EBS', UNATTACHED_EBS_NAMES],
+    ['Unused Elastic IP', UNUSED_EIP_NAMES],
+    ['Old Snapshots', OLD_SNAPSHOT_NAMES]
+  ];
+  for (var g = 0; g < groups.length; g++) {
+    var cat = groups[g][0], names = groups[g][1];
+    var fracs = WASTE_FRACTIONS[cat];
+    var pos = 0;
+    for (var n = 0; n < names.length; n++) {
+      if (Object.prototype.hasOwnProperty.call(byName, names[n])) {
+        otherRows.push({ r: byName[names[n]], cat: cat, f: fracs[pos % fracs.length] });
+        pos++;
+      }
+    }
+  }
+
+  var idleCosts = idleRows.map(function (x) { return x.r.monthly_cost; });
+  var otherCosts = otherRows.map(function (x) { return x.r.monthly_cost; });
+  var otherRaw = otherRows.map(function (x) { return x.r.monthly_cost * x.f; });
+  var otherSum = sumArr(otherRaw);
+  var idleCostSum = sumArr(idleCosts);
+  var idleNeeded = target - otherSum;
+
+  var idleSav, otherSav, remainder, big;
+  if (idleCostSum > 0 && idleNeeded > 0 && idleNeeded <= idleCostSum) {
+    var factor = idleNeeded / idleCostSum;
+    idleSav = idleCosts.map(function (c) { return round2(c * factor); });
+    otherSav = otherRaw.map(function (v) { return round2(v); });
+    remainder = round2(target - (sumArr(idleSav) + sumArr(otherSav)));
+    if (idleSav.length) {
+      big = argMax(idleCosts);
+      idleSav[big] = round2(idleSav[big] + remainder);
+    }
+    idleSav = idleSav.map(function (v, k) { return Math.min(v, round2(idleCosts[k])); });
+  } else {
+    idleSav = idleCosts.map(function (c) { return round2(c); });
+    var scale = otherSum > 0 ? (target - sumArr(idleSav)) / otherSum : 1.0;
+    otherSav = otherRaw.map(function (v, k) {
+      return round2(Math.min(v * Math.max(scale, 0.0), otherCosts[k]));
+    });
+    remainder = round2(target - (sumArr(idleSav) + sumArr(otherSav)));
+    if (otherSav.length) {
+      var gaps = otherCosts.map(function (c, k) { return c - otherSav[k]; });
+      big = argMax(gaps);
+      otherSav[big] = round2(Math.min(otherSav[big] + remainder, otherCosts[big]));
+    }
+  }
+
+  var records = [];
+  for (i = 0; i < idleRows.length; i++) { records.push({ r: idleRows[i].r, cat: idleRows[i].cat, sav: idleSav[i] }); }
+  for (i = 0; i < otherRows.length; i++) { records.push({ r: otherRows[i].r, cat: otherRows[i].cat, sav: otherSav[i] }); }
+
+  var out = [];
+  for (i = 0; i < records.length; i++) {
+    var rec = records[i];
+    var realized = round2(rec.sav * REALIZED_FRACTIONS[i % REALIZED_FRACTIONS.length]);
+    out.push({
+      resource_id: rec.r.resource_id,
+      resource_name: rec.r.resource_name,
+      resource_type: rec.r.resource_type,
+      Application: rec.r.Application,
+      monthly_cost: rec.r.monthly_cost,
+      waste_category: rec.cat,
+      potential_savings: rec.sav,
+      realized_savings: Math.min(realized, rec.sav)
+    });
+  }
+  return out;
+}
+
+function generateTrendHistory() {
+  return [
+    { month_label: 'Jan', potential_savings: 31000.00, approved_savings: 2000.00, realized_savings: 800.00 },
+    { month_label: 'Feb', potential_savings: 29500.00, approved_savings: 5000.00, realized_savings: 2200.00 },
+    { month_label: 'Mar', potential_savings: 28000.00, approved_savings: 8500.00, realized_savings: 4300.00 },
+    { month_label: 'Apr', potential_savings: 27000.00, approved_savings: 12000.00, realized_savings: 7000.00 },
+    { month_label: 'May', potential_savings: 26000.00, approved_savings: 15500.00, realized_savings: 10200.00 },
+    { month_label: 'Jun', potential_savings: 25000.00, approved_savings: 18000.00, realized_savings: 13000.00 }
+  ];
+}
+
+/* ======================================================================
+ * 5. Domain logic
+ * ==================================================================== */
+function isBlank(v) {
+  if (v === null || v === undefined) { return true; }
+  return String(v).trim() === '';
+}
+
+function missingRequiredTags(row) {
+  var missing = [];
+  for (var i = 0; i < REQUIRED_TAGS.length; i++) {
+    var tag = REQUIRED_TAGS[i];
+    var value = row[tag];
+    if (isBlank(value)) {
+      missing.push(tag);
+    } else if (tag === 'Owner' && String(value).trim().toLowerCase() === 'unknown') {
+      missing.push(tag);
+    }
+  }
+  return missing;
+}
+
+function tagCompliancePct(resources) {
+  var total = resources.length;
+  if (total === 0) { return 100.0; }
+  var compliant = 0;
+  for (var i = 0; i < total; i++) {
+    if (missingRequiredTags(resources[i]).length === 0) { compliant++; }
+  }
+  return 100.0 * compliant / total;
+}
+
+function computeTagGovernance(resources) {
+  var mo = 0, mc = 0, me = 0;
+  var records = [];
+  for (var i = 0; i < resources.length; i++) {
+    var row = resources[i];
+    var missing = missingRequiredTags(row);
+    if (missing.length === 0) { continue; }
+    if (missing.indexOf('Owner') >= 0) { mo++; }
+    if (missing.indexOf('CostCenter') >= 0) { mc++; }
+    if (missing.indexOf('Environment') >= 0) { me++; }
+    records.push({
+      resource_name: row.resource_name,
+      resource_type: row.resource_type,
+      Application: row.Application,
+      Environment: row.Environment,
+      missing_tags: missing.join(', ')
+    });
+  }
+  return {
+    missing_owner: mo, missing_cost_center: mc, missing_environment: me,
+    tag_compliance_pct: tagCompliancePct(resources),
+    noncompliant_table: records
+  };
+}
+
+function computeComplianceBreakdown(resources, groupBy) {
+  if (['Application', 'Environment', 'CostCenter'].indexOf(groupBy) < 0) {
+    throw new Error('Invalid group_by: ' + groupBy);
+  }
+  var buckets = {};
+  var labels = [];
+  for (var i = 0; i < resources.length; i++) {
+    var v = resources[i][groupBy];
+    var label = isBlank(v) ? 'Unassigned' : String(v).trim();
+    if (!Object.prototype.hasOwnProperty.call(buckets, label)) {
+      buckets[label] = [];
+      labels.push(label);
+    }
+    buckets[label].push(resources[i]);
+  }
+  labels.sort(cmpStr);
+  var out = labels.map(function (label) {
+    return {
+      group_value: label,
+      tag_compliance_pct: tagCompliancePct(buckets[label]),
+      resource_count: buckets[label].length
+    };
+  });
+  out.sort(function (a, b) {
+    if (a.tag_compliance_pct !== b.tag_compliance_pct) { return a.tag_compliance_pct - b.tag_compliance_pct; }
+    return cmpStr(a.group_value, b.group_value);
+  });
+  return out;
+}
+
+function filterWasteItems(items, categories) {
+  if (!categories || categories.length === 0) { return items.slice(); }
+  return items.filter(function (it) { return categories.indexOf(it.waste_category) >= 0; });
+}
+
+function statusOf(approvalStatus, rid) {
+  return Object.prototype.hasOwnProperty.call(approvalStatus, rid) ? approvalStatus[rid] : 'Pending';
+}
+
+function computeSavings(items, approvalStatus) {
+  var potential = 0, approved = 0, realized = 0;
+  for (var i = 0; i < items.length; i++) {
+    var st = statusOf(approvalStatus, items[i].resource_id);
+    if (st === 'Pending' || st === 'Escalated') {
+      potential += items[i].potential_savings;
+    } else if (st === 'Approved') {
+      approved += items[i].potential_savings;
+      realized += items[i].realized_savings;
+    }
+  }
+  return { potential_savings: round2(potential), approved_savings: round2(approved), realized_savings: round2(realized) };
+}
+
+function buildComparisonChartData(items, approvalStatus) {
+  var s = computeSavings(items, approvalStatus);
+  return [
+    ['Potential', s.potential_savings],
+    ['Approved', s.approved_savings],
+    ['Realized', s.realized_savings]
+  ];
+}
+
+function buildTrendSeries(history, items, approvalStatus) {
+  var out = history.map(function (r) {
+    return {
+      month_label: r.month_label, potential_savings: r.potential_savings,
+      approved_savings: r.approved_savings, realized_savings: r.realized_savings
+    };
+  });
+  if (out.length === 0) { return out; }
+  var s = computeSavings(items, approvalStatus);
+  var last = out[out.length - 1];
+  last.potential_savings = s.potential_savings;
+  last.approved_savings = s.approved_savings;
+  last.realized_savings = s.realized_savings;
+  return out;
+}
+
+var ALLOWED_TRANSITIONS = {
+  Approved: ['Pending', 'Escalated'],
+  Rejected: ['Pending', 'Escalated'],
+  Escalated: ['Pending']
+};
+var ACTION_TARGETS = [['Approve', 'Approved'], ['Reject', 'Rejected'], ['Escalate', 'Escalated']];
+
+function allowedActions(status) {
+  var out = [];
+  for (var i = 0; i < ACTION_TARGETS.length; i++) {
+    if (ALLOWED_TRANSITIONS[ACTION_TARGETS[i][1]].indexOf(status) >= 0) { out.push(ACTION_TARGETS[i][0]); }
+  }
+  return out;
+}
+
+function setStatus(rid, newStatus) {
+  if (APPROVAL_STATUSES.indexOf(newStatus) < 0) { return false; }
+  if (!Object.prototype.hasOwnProperty.call(approvalStatus, rid)) { return false; }
+  var allowedFrom = ALLOWED_TRANSITIONS[newStatus] || [];
+  if (allowedFrom.indexOf(approvalStatus[rid]) < 0) { return false; }
+  approvalStatus[rid] = newStatus;
+  return true;
+}
+
+function recommendOwner(name) {
+  var dflt = [DEFAULT_OWNER, DEFAULT_CONFIDENCE, DEFAULT_COST_CENTER, DEFAULT_APPLICATION];
+  if (typeof name !== 'string') { return dflt; }
+  var tokens = name.split('-').map(function (t) { return t.trim().toLowerCase(); });
+  for (var i = 0; i < OWNERSHIP_RULES.length; i++) {
+    var r = OWNERSHIP_RULES[i];
+    if (tokens.indexOf(r[0]) >= 0) { return [r[1], r[2], r[3], r[4]]; }
+  }
+  return dflt;
+}
+
+function confidenceBand(score) {
+  if (score > CONFIDENCE_GREEN_ABOVE) { return 'Green'; }
+  if (score >= CONFIDENCE_YELLOW_LOWER) { return 'Yellow'; }
+  return 'Red';
+}
+
+function buildRecommendations(resources) {
+  var recs = [];
+  for (var i = 0; i < resources.length; i++) {
+    if (missingRequiredTags(resources[i]).length === 0) { continue; }
+    var name = resources[i].resource_name;
+    var r = recommendOwner(name);
+    recs.push({
+      name: name, owner: r[0], confidence: r[1], costCenter: r[2], application: r[3]
+    });
+  }
+  recs.sort(function (a, b) {
+    if (a.confidence !== b.confidence) { return b.confidence - a.confidence; }
+    return cmpStr(a.name, b.name);
+  });
+  return recs;
+}
+
+function countStatus(approvalStatusObj, status) {
+  var c = 0;
+  for (var k in approvalStatusObj) {
+    if (Object.prototype.hasOwnProperty.call(approvalStatusObj, k) && approvalStatusObj[k] === status) { c++; }
+  }
+  return c;
+}
+
+function computeDashboardKpis(resources, items, aps) {
+  var potential = computeSavings(items, aps).potential_savings;
+  return {
+    resources_analyzed: resources.length,
+    potential_monthly_savings: potential,
+    potential_annual_savings: potential * 12,
+    tag_compliance_pct: tagCompliancePct(resources),
+    pending_approvals: countStatus(aps, 'Pending')
+  };
+}
+
+function tagStats(resources) {
+  var total = resources.length;
+  var ownerMissing = 0, prodUntagged = 0;
+  for (var i = 0; i < total; i++) {
+    var missing = missingRequiredTags(resources[i]);
+    if (missing.indexOf('Owner') >= 0) { ownerMissing++; }
+    if (missing.length > 0 && resources[i].Environment === 'Production') { prodUntagged++; }
+  }
+  return { total: total, ownerMissing: ownerMissing, prodUntagged: prodUntagged };
+}
+
+function computeHealthScore(resources, items, aps) {
+  var ts = tagStats(resources);
+  var total = ts.total;
+  var compliancePct = tagCompliancePct(resources);
+  var missingOwnerRatio = total ? ts.ownerMissing / total : 0.0;
+  var untaggedProdRatio = total ? ts.prodUntagged / total : 0.0;
+  var pending = countStatus(aps, 'Pending');
+  var totalItems = Object.keys(aps).length;
+  var pendingRatio = totalItems ? pending / totalItems : 0.0;
+  var score =
+    HEALTH_SCORE_WEIGHTS.tag_compliance * (compliancePct / 100.0) +
+    HEALTH_SCORE_WEIGHTS.missing_owner * (1 - missingOwnerRatio) +
+    HEALTH_SCORE_WEIGHTS.pending_approvals * (1 - pendingRatio) +
+    HEALTH_SCORE_WEIGHTS.untagged_production * (1 - untaggedProdRatio);
+  return Math.max(0, Math.min(100, Math.round(score)));
+}
+
+function topWasteCategory(items) {
+  var sums = {};
+  var cats = [];
+  for (var i = 0; i < items.length; i++) {
+    var c = items[i].waste_category;
+    if (!Object.prototype.hasOwnProperty.call(sums, c)) { sums[c] = 0; cats.push(c); }
+    sums[c] += items[i].potential_savings;
+  }
+  if (cats.length === 0) { return ['N/A', 0.0]; }
+  cats.sort(function (a, b) {
+    var d = round2(sums[b]) - round2(sums[a]);
+    if (d !== 0) { return d; }
+    return cmpStr(a, b);
+  });
+  return [cats[0], round2(sums[cats[0]])];
+}
+
+function computeBusinessImpact(resources, items, aps) {
+  var top = topWasteCategory(items);
+  var breakdown = computeComplianceBreakdown(resources, 'Application');
+  var worstApp = 'N/A', worstPct = 0.0;
+  if (breakdown.length > 0) {
+    var ordered = breakdown.slice().sort(function (a, b) {
+      if (a.tag_compliance_pct !== b.tag_compliance_pct) { return a.tag_compliance_pct - b.tag_compliance_pct; }
+      return cmpStr(a.group_value, b.group_value);
+    });
+    worstApp = String(ordered[0].group_value);
+    worstPct = ordered[0].tag_compliance_pct;
+  }
+  var manual = CYCLE_TIME_ASSUMPTIONS.manual_baseline_days;
+  var automated = CYCLE_TIME_ASSUMPTIONS.automated_days;
+  var improvement = manual ? (manual - automated) / manual * 100 : 0.0;
+  var potential = computeSavings(items, aps).potential_savings;
+  return {
+    top_opportunity_category: top[0],
+    top_opportunity_amount: top[1],
+    most_noncompliant_application: worstApp,
+    most_noncompliant_pct: worstPct,
+    cycle_improvement_pct: improvement,
+    manual_baseline_days: manual,
+    automated_days: automated,
+    estimated_annual_savings: potential * 12
+  };
+}
+
+function generateAiSummary(resources, items, aps) {
+  var savings = computeSavings(items, aps);
+  var missingCount = 0, missingOwnerCount = 0;
+  var appCounts = {};
+  var apps = [];
+  var i;
+  for (i = 0; i < resources.length; i++) {
+    var missing = missingRequiredTags(resources[i]);
+    if (missing.length === 0) { continue; }
+    missingCount++;
+    if (missing.indexOf('Owner') >= 0) { missingOwnerCount++; }
+    var app = isBlank(resources[i].Application) ? 'Unassigned' : String(resources[i].Application).trim();
+    if (!Object.prototype.hasOwnProperty.call(appCounts, app)) { appCounts[app] = 0; apps.push(app); }
+    appCounts[app]++;
+  }
+  apps.sort(function (a, b) {
+    if (appCounts[a] !== appCounts[b]) { return appCounts[b] - appCounts[a]; }
+    return cmpStr(a, b);
+  });
+  var p1 = apps.length >= 1 ? apps[0] : 'no application';
+  var p2 = apps.length >= 2 ? apps[1] : 'no other application';
+  var pendingCount = countStatus(aps, 'Pending');
+  var escalatedCount = countStatus(aps, 'Escalated');
+  var pendingValue = 0.0;
+  for (i = 0; i < items.length; i++) {
+    if (statusOf(aps, items[i].resource_id) === 'Pending') { pendingValue += items[i].potential_savings; }
+  }
+  var topCat = topWasteCategory(items)[0];
+  return 'Total savings identified: ' + fmtMoney(savings.potential_savings + savings.approved_savings) + '/month (' +
+    fmtMoney(savings.potential_savings) + ' potential + ' + fmtMoney(savings.approved_savings) + ' approved). ' +
+    'Tagging gaps: ' + missingCount + ' resources are missing a required tag, including ' +
+    missingOwnerCount + ' missing an owner tag. ' +
+    'Approval bottleneck: ' + pendingCount + ' pending approval' + (pendingCount === 1 ? '' : 's') +
+    ' worth ' + fmtMoney(pendingValue) + ', with ' + escalatedCount + ' item' + (escalatedCount === 1 ? '' : 's') +
+    ' escalated. ' +
+    'Priority recommendations: focus tag remediation on ' + p1 + ' and ' + p2 +
+    '; the largest untapped waste category is ' + topCat + '.';
+}
+
+function healthFactors(resources, aps) {
+  var ts = tagStats(resources);
+  var nItems = Object.keys(aps).length;
+  var pending = countStatus(aps, 'Pending');
+  var pendPct = nItems ? 100.0 * pending / nItems : 0.0;
+  var ownPct = ts.total ? 100.0 * ts.ownerMissing / ts.total : 0.0;
+  return [
+    ['Tag compliance', tagCompliancePct(resources).toFixed(1) + '%'],
+    ['Missing owner', ts.ownerMissing + ' resources (' + ownPct.toFixed(0) + '%)'],
+    ['Pending approvals', pending + ' items (' + pendPct.toFixed(0) + '%)'],
+    ['Untagged production', ts.prodUntagged + ' resources']
+  ];
+}
+
+var GOV_BANDS = [
+  { label: 'Critical', range: '0-39', color: '#D64545', text: '#FFFFFF' },
+  { label: 'Needs Improvement', range: '40-69', color: '#E6B800', text: '#232F3E' },
+  { label: 'Good', range: '70-89', color: '#2E9E5B', text: '#FFFFFF' },
+  { label: 'Excellent', range: '90-100', color: '#1F77B4', text: '#FFFFFF' }
+];
+
+function governanceRating(score) {
+  var s = Number(score);
+  var idx = 0;
+  if (s >= 90) { idx = 3; }
+  else if (s >= 70) { idx = 2; }
+  else if (s >= 40) { idx = 1; }
+  return { label: GOV_BANDS[idx].label, color: GOV_BANDS[idx].color };
+}
+
+function ratingPill(score, sizeClass) {
+  var r = governanceRating(score);
+  var textColor = r.label === 'Needs Improvement' ? '#232F3E' : '#FFFFFF';
+  return '<span class="rating-pill ' + sizeClass + '" style="background:' + escapeHtml(r.color) +
+    ';color:' + textColor + ';">' + escapeHtml(r.label) + '</span>';
+}
+
+function computeRealizedRate(items, aps) {
+  var s = computeSavings(items, aps);
+  var denom = s.potential_savings + s.approved_savings;
+  if (!(denom > 0)) { return 0.0; }
+  return s.realized_savings / denom * 100;
+}
+
+function computeJourney(resourceList, items, aps) {
+  var byId = {};
+  var i;
+  for (i = 0; i < resourceList.length; i++) { byId[resourceList[i].resource_id] = resourceList[i]; }
+  var potentialAll = 0, ownAmt = 0, reqAmt = 0, grantAmt = 0, realAmt = 0;
+  var ownCnt = 0, reqCnt = 0, grantCnt = 0, realCnt = 0;
+  for (i = 0; i < items.length; i++) {
+    var it = items[i];
+    var st = statusOf(aps, it.resource_id);
+    potentialAll += it.potential_savings;
+    var res = Object.prototype.hasOwnProperty.call(byId, it.resource_id) ? byId[it.resource_id] : null;
+    var ownerOk = res !== null && missingRequiredTags(res).indexOf('Owner') < 0;
+    if (ownerOk || recommendOwner(it.resource_name)[1] >= 70) {
+      ownAmt += it.potential_savings; ownCnt++;
+    }
+    if (st === 'Pending' || st === 'Escalated' || st === 'Approved') {
+      reqAmt += it.potential_savings; reqCnt++;
+    }
+    if (st === 'Approved') {
+      grantAmt += it.potential_savings; grantCnt++;
+      realAmt += it.realized_savings;
+      if (it.realized_savings > 0) { realCnt++; }
+    }
+  }
+  var defs = [
+    ['Potential Savings', '\uD83D\uDCB0', '#FF9900', potentialAll, items.length],
+    ['Ownership Identified', '\uD83D\uDC64', '#8B5CF6', ownAmt, ownCnt],
+    ['Approval Requested', '\uD83D\uDCE8', '#3B82F6', reqAmt, reqCnt],
+    ['Approval Granted', '\u2705', '#2E9E5B', grantAmt, grantCnt],
+    ['Savings Realized', '\uD83D\uDCC8', '#14B8A6', realAmt, realCnt]
+  ];
+  return defs.map(function (d) {
+    var amt = round2(d[3]);
+    var base = round2(potentialAll);
+    var pct = base > 0 ? amt / base * 100 : 0.0;
+    return { title: d[0], icon: d[1], color: d[2], amount: amt, count: d[4], pct: pct };
+  });
+}
+
+function journeyHtml() {
+  var stages = computeJourney(resources, wasteItems, approvalStatus);
+  var h = '<div class="journey">';
+  for (var i = 0; i < stages.length; i++) {
+    var st = stages[i];
+    var w = Math.max(0, Math.min(100, st.pct));
+    if (i > 0) { h += '<div class="j-arrow"><span class="j-ah">\u2192</span><span class="j-av">\u2193</span></div>'; }
+    h += '<div class="j-step" style="border-top-color:' + escapeHtml(st.color) + ';">' +
+      '<span class="j-num" style="background:' + escapeHtml(st.color) + ';">' + (i + 1) + '</span>' +
+      '<div class="j-icon">' + st.icon + '</div>' +
+      '<div class="j-title">' + escapeHtml(st.title) + '</div>' +
+      '<div class="j-value">' + escapeHtml(fmtMoney(st.amount)) + '</div>' +
+      '<div class="j-count">' + st.count + (st.count === 1 ? ' item' : ' items') + '</div>' +
+      '<div class="j-bar"><div style="width:' + w.toFixed(1) + '%;background:' + escapeHtml(st.color) + ';"></div></div>' +
+      '<div class="j-pct">' + st.pct.toFixed(1) + '% of potential</div></div>';
+  }
+  h += '</div>';
+  h += '<div class="caption" style="margin-bottom:10px;">Ownership identified: Owner tag present or suggestion confidence 70% or more. ' +
+    'Requested: Pending, Escalated or Approved. Granted: Approved. Realized: realized savings on approved items.</div>';
+  return h;
+}
+
+function footerHtml() {
+  return '<div class="app-footer"><div><b>' + escapeHtml('Built for Knowember Hackathon 2026') + '</b></div>' +
+    '<div>' + escapeHtml('AI-Powered FinOps & Governance Platform') + '</div></div>';
+}
+
+/* ======================================================================
+ * 6. Application state
+ * ==================================================================== */
+var resources = generateResources();
+var wasteItems = generateWasteItems(resources);
+var trendHistory = generateTrendHistory();
+
+var approvalStatus = {};
+var state = {
+  view: VIEWS[0],
+  lastAction: null,
+  wasteSel: {},      // category -> true
+  apprStatusSel: {}, // status -> true
+  apprCatSel: {},    // category -> true
+  govTab: 'Application'
+};
+
+function resetApprovals() {
+  approvalStatus = {};
+  for (var i = 0; i < wasteItems.length; i++) { approvalStatus[wasteItems[i].resource_id] = 'Pending'; }
+}
+function resetFilters() {
+  var i;
+  state.wasteSel = {}; state.apprStatusSel = {}; state.apprCatSel = {};
+  for (i = 0; i < WASTE_CATEGORIES.length; i++) { state.wasteSel[WASTE_CATEGORIES[i]] = true; state.apprCatSel[WASTE_CATEGORIES[i]] = true; }
+  for (i = 0; i < APPROVAL_STATUSES.length; i++) { state.apprStatusSel[APPROVAL_STATUSES[i]] = true; }
+}
+resetApprovals();
+resetFilters();
+
+function selectedList(selObj, order) {
+  return order.filter(function (k) { return selObj[k] === true; });
+}
+
+/* ======================================================================
+ * 7. UI building blocks
+ * ==================================================================== */
+var charts = [];
+var chartCounter = 0;
+
+function kpiCard(label, value, sub, color) {
+  var border = color || COLORS.accent;
+  return '<div class="kpi-card" style="border-left-color:' + escapeHtml(border) + ';">' +
+    '<div class="kpi-label">' + escapeHtml(label) + '</div>' +
+    '<div class="kpi-value">' + escapeHtml(value) + '</div>' +
+    (sub ? '<div class="kpi-sub">' + escapeHtml(sub) + '</div>' : '') +
+    '</div>';
+}
+
+function badge(text, color) {
+  return '<span class="badge" style="background:' + escapeHtml(color) + ';">' + escapeHtml(text) + '</span>';
+}
+function statusBadge(status) { return badge(status, COLORS.status[status] || COLORS.gray); }
+function categoryBadge(cat) { return badge(cat, COLORS.category[cat] || COLORS.gray); }
+
+function sectionHeader(text) {
+  return '<div><div class="section-header">' + escapeHtml(text) + '</div></div>';
+}
+
+function renderHeader(title, subtitle, badgeText) {
+  var badge = badgeText ? '<div><span class="hero-badge">' + escapeHtml(badgeText) + '</span></div>' : '';
+  return '<div class="hero">' + badge + '<h1>' + escapeHtml(title) + '</h1><p>' + escapeHtml(subtitle) + '</p></div>';
+}
+
+function infoMsg(text) { return '<div class="msg info">' + escapeHtml(text) + '</div>'; }
+function successMsg(text) { return '<div class="msg success">' + escapeHtml(text) + '</div>'; }
+
+function baseLayout(title, height, extra) {
+  var l = {
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(0,0,0,0)',
+    margin: { l: 20, r: 20, t: title ? 50 : 20, b: 20 },
+    font: { color: COLORS.text },
+    height: height
+  };
+  if (title) { l.title = { text: title, font: { size: 16, color: COLORS.text } }; }
+  if (extra) {
+    for (var k in extra) {
+      if (Object.prototype.hasOwnProperty.call(extra, k)) { l[k] = extra[k]; }
+    }
+  }
+  return l;
+}
+
+function chartSlot(data, layout) {
+  chartCounter++;
+  var id = 'chart-' + chartCounter;
+  charts.push({ id: id, data: data, layout: layout });
+  return '<div class="chart" id="' + id + '"></div>';
+}
+
+function chartNote() {
+  return '<div class="chart-note">Charts need an internet connection to load Plotly.js.</div>';
+}
+
+function purgeCharts() {
+  for (var i = 0; i < charts.length; i++) {
+    var el = document.getElementById(charts[i].id);
+    if (el && window.Plotly && typeof window.Plotly.purge === 'function') {
+      try { window.Plotly.purge(el); } catch (e) { /* ignore */ }
+    }
+  }
+  charts = [];
+}
+
+function drawCharts() {
+  for (var i = 0; i < charts.length; i++) {
+    var c = charts[i];
+    var el = document.getElementById(c.id);
+    if (!el) { continue; }
+    if (!window.Plotly || typeof window.Plotly.newPlot !== 'function') {
+      el.innerHTML = chartNote();
+      continue;
+    }
+    try {
+      window.Plotly.newPlot(el, c.data, c.layout, { responsive: true, displaylogo: false });
+    } catch (e) {
+      el.innerHTML = chartNote();
+    }
+  }
+}
+
+function chip(action, key, label, on) {
+  return '<label class="chip' + (on ? ' on' : '') + '"><input type="checkbox" data-change="' + action +
+    '" data-key="' + escapeHtml(key) + '"' + (on ? ' checked' : '') + '> ' + escapeHtml(label) + '</label>';
+}
+
+/* ======================================================================
+ * 8. Views
+ * ==================================================================== */
+function sumByCategory(items, field) {
+  var sums = {};
+  for (var i = 0; i < items.length; i++) {
+    var c = items[i].waste_category;
+    sums[c] = (sums[c] || 0) + items[i][field];
+  }
+  var cats = Object.keys(sums).sort(cmpStr);
+  return { cats: cats, vals: cats.map(function (c) { return sums[c]; }) };
+}
+
+function categoryBarChart(items, title, height) {
+  var s = sumByCategory(items, 'potential_savings');
+  var data = [{
+    type: 'bar', x: s.cats, y: s.vals,
+    marker: { color: s.cats.map(function (c) { return COLORS.category[c] || COLORS.gray; }) },
+    hovertemplate: '%{x}<br>$%{y:,.2f}<extra></extra>'
+  }];
+  return chartSlot(data, baseLayout(title, height, {
+    showlegend: false,
+    xaxis: { title: { text: 'Category' }, automargin: true },
+    yaxis: { title: { text: 'Savings ($/mo)' }, automargin: true }
+  }));
+}
+
+function viewDashboard() {
+  var h = renderHeader('\u2601\uFE0F Smart Cloud Cost Saver & Governance Assistant',
+    'Accelerating Cloud Savings Through Ownership Intelligence, Tag Governance, and Approval Automation.',
+    'Knowember Hackathon 2026');
+  var k = computeDashboardKpis(resources, wasteItems, approvalStatus);
+  h += '<div class="grid k6">' +
+    kpiCard('Resources Analyzed', fmtInt(k.resources_analyzed), 'AWS resources scanned') +
+    kpiCard('Potential Monthly Savings', fmtMoney(k.potential_monthly_savings), 'Pending + escalated', COLORS.green) +
+    kpiCard('Potential Annual Savings', fmtMoney(k.potential_annual_savings), 'Monthly x 12', COLORS.green) +
+    kpiCard('Tag Compliance', k.tag_compliance_pct.toFixed(1) + '%', 'All 3 required tags present', COLORS.blue) +
+    kpiCard('Pending Approvals', String(k.pending_approvals), 'Awaiting decision', COLORS.yellow) +
+    kpiCard('Realized Savings Rate', computeRealizedRate(wasteItems, approvalStatus).toFixed(1) + '%',
+      'Realized / total identified', COLORS.blue) +
+    '</div>';
+
+  var score = computeHealthScore(resources, wasteItems, approvalStatus);
+  var gauge = [{
+    type: 'indicator', mode: 'gauge+number', value: score,
+    number: { suffix: ' / 100' },
+    gauge: {
+      axis: { range: [0, 100] },
+      bar: { color: governanceRating(score).color },
+      steps: [
+        { range: [0, 40], color: '#F4B6B6' },
+        { range: [40, 70], color: '#F7E3A1' },
+        { range: [70, 90], color: '#B5E3C6' },
+        { range: [90, 100], color: '#B9D4EC' }
+      ]
+    }
+  }];
+  var factors = healthFactors(resources, approvalStatus);
+  var capsHtml = '<div class="captions">' + factors.map(function (f) {
+    return '<div class="caption">' + escapeHtml(f[0] + ': ' + f[1]) + '</div>';
+  }).join('') + '</div>';
+
+  var summary = generateAiSummary(resources, wasteItems, approvalStatus);
+  var legendHtml = '<div class="gov-legend">' + GOV_BANDS.map(function (b) {
+    return '<div><span class="dot" style="background:' + escapeHtml(b.color) + ';"></span>' +
+      escapeHtml(b.label + ' (' + b.range + ')') + '</div>';
+  }).join('') + '</div>';
+  var ratingCard = '<div class="gov-card"><div class="gc-label">Governance Rating</div>' +
+    ratingPill(score, 'lg') + '<div class="gc-score">' + score + ' / 100</div>' + legendHtml + '</div>';
+
+  h += '<div class="cols2"><div>' + sectionHeader('Governance Health Score') +
+    '<div class="gov-row"><div class="gov-gauge">' + chartSlot(gauge, baseLayout(null, 280)) + '</div>' +
+    ratingCard + '</div>' + capsHtml + '</div>' +
+    '<div>' + sectionHeader('Executive AI Summary') +
+    '<div class="ai-card"><div class="ai-title">\uD83E\uDD16 Executive AI Summary</div>' +
+    '<div class="ai-body">' + escapeHtml(summary) + '</div>' +
+    '<div class="ai-tag">' + escapeHtml(AI_SUMMARY_TEMPLATE_NOTE) + '</div></div></div></div>';
+
+  h += sectionHeader('Why it Matters');
+  h += '<div class="cols2"><div class="why-card problem"><div class="why-title">\u26A0\uFE0F Problem</div>' +
+    '<div class="why-body">' + escapeHtml('Organizations identify cloud waste but fail to realize savings because ownership is unclear, tagging is incomplete, and approvals are delayed.') +
+    '</div></div>' +
+    '<div class="why-card solution"><div class="why-title">\uD83D\uDCA1 Solution</div>' +
+    '<div class="why-pills"><span class="why-pill">Ownership Intelligence</span><span class="why-plus">+</span>' +
+    '<span class="why-pill">Tag Governance</span><span class="why-plus">+</span>' +
+    '<span class="why-pill">Approval Automation</span></div>' +
+    '<div class="why-body">' + escapeHtml('Ownership Intelligence + Tag Governance + Approval Automation.') +
+    '</div></div></div>';
+
+  h += sectionHeader('Savings Realization Journey');
+  h += journeyHtml();
+
+  var imp = computeBusinessImpact(resources, wasteItems, approvalStatus);
+  h += sectionHeader('Business Impact');
+  h += '<div class="grid k4">' +
+    kpiCard('Top Cost-Saving Opportunity', fmtMoney(imp.top_opportunity_amount), imp.top_opportunity_category,
+      COLORS.category[imp.top_opportunity_category] || COLORS.accent) +
+    kpiCard('Most Non-Compliant Application', imp.most_noncompliant_application,
+      imp.most_noncompliant_pct.toFixed(1) + '% tag compliant', COLORS.red) +
+    kpiCard('Approval Cycle Improvement', imp.cycle_improvement_pct.toFixed(0) + '% faster',
+      'Assumes ' + CYCLE_TIME_ASSUMPTIONS.manual_baseline_days + ' days manual \u2192 ' +
+      CYCLE_TIME_ASSUMPTIONS.automated_days + ' days automated', COLORS.blue) +
+    kpiCard('Estimated Annual Savings', fmtMoney(imp.estimated_annual_savings), 'Based on open potential savings', COLORS.green) +
+    '</div>';
+
+  // Monthly cost by application (alphabetical, as groupby)
+  var costByApp = {};
+  for (var i = 0; i < resources.length; i++) {
+    costByApp[resources[i].Application] = (costByApp[resources[i].Application] || 0) + resources[i].monthly_cost;
+  }
+  var appNames = Object.keys(costByApp).sort(cmpStr);
+  var pie = [{
+    type: 'pie', labels: appNames, values: appNames.map(function (a) { return costByApp[a]; }),
+    hole: 0.5, sort: false, hovertemplate: '%{label}<br>$%{value:,.2f}<extra></extra>'
+  }];
+  h += '<div class="cols2"><div>' + categoryBarChart(wasteItems, 'Waste Savings by Category', 340) + '</div>' +
+    '<div>' + chartSlot(pie, baseLayout('Monthly Cost by Application', 340)) + '</div></div>';
+  return h;
+}
+
+function viewWaste() {
+  var h = renderHeader('\uD83D\uDD0D Cloud Waste Detection',
+    'Idle and unused resources that are costing you money every month.');
+  h += '<div class="filter-label">Filter by waste category</div><div class="chips">' +
+    WASTE_CATEGORIES.map(function (c) { return chip('waste-cat', c, c, state.wasteSel[c] === true); }).join('') +
+    '</div>';
+  var visible = filterWasteItems(wasteItems, selectedList(state.wasteSel, WASTE_CATEGORIES));
+
+  var topCat = 'N/A', topAmt = 0.0;
+  if (visible.length > 0) {
+    var s = sumByCategory(visible, 'potential_savings');
+    var bi = argMax(s.vals);
+    topCat = s.cats[bi]; topAmt = s.vals[bi];
+  }
+  var monthly = sumArr(visible.map(function (v) { return v.monthly_cost; }));
+  var pot = sumArr(visible.map(function (v) { return v.potential_savings; }));
+  h += '<div class="grid k4">' +
+    kpiCard('Waste Items', fmtInt(visible.length), 'Matching the filter', COLORS.blue) +
+    kpiCard('Monthly Cost', fmtMoney(monthly), 'Spent on wasteful resources', COLORS.red) +
+    kpiCard('Potential Savings', fmtMoney(pot), 'Per month', COLORS.green) +
+    kpiCard('Top Category', topCat, fmtMoney(topAmt) + ' potential savings', COLORS.category[topCat] || COLORS.accent) +
+    '</div>';
+
+  h += sectionHeader('Waste Items');
+  if (visible.length === 0) {
+    h += infoMsg('No waste found for the selected categories.');
+    return h;
+  }
+  var maxSav = Math.max.apply(null, visible.map(function (v) { return v.potential_savings; }));
+  if (!(maxSav > 0)) { maxSav = 1.0; }
+  h += '<div class="tbl-wrap"><table class="tbl"><thead><tr>' +
+    '<th>Resource Name</th><th>Resource Type</th><th>Application</th><th class="num">Monthly Cost</th>' +
+    '<th>Waste Category</th><th>Potential Savings</th></tr></thead><tbody>';
+  for (var i = 0; i < visible.length; i++) {
+    var v = visible[i];
+    var pct = Math.max(0, Math.min(100, v.potential_savings / maxSav * 100));
+    h += '<tr><td>' + escapeHtml(v.resource_name) + '</td><td>' + escapeHtml(v.resource_type) + '</td><td>' +
+      escapeHtml(v.Application) + '</td><td class="num">' + escapeHtml(fmtMoney2(v.monthly_cost)) + '</td><td>' +
+      escapeHtml(v.waste_category) + '</td><td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:' +
+      pct.toFixed(1) + '%;"></div></div><span>' + escapeHtml(fmtMoney2(v.potential_savings)) + '</span></div></td></tr>';
+  }
+  h += '</tbody></table></div>';
+
+  var top10 = visible.slice().sort(function (a, b) { return b.potential_savings - a.potential_savings; }).slice(0, 10);
+  top10.reverse(); // ascending, as in Python
+  var names = top10.map(function (t) { return t.resource_name; });
+  var traces = [];
+  WASTE_CATEGORIES.forEach(function (cat) {
+    var sub = top10.filter(function (t) { return t.waste_category === cat; });
+    if (sub.length === 0) { return; }
+    traces.push({
+      type: 'bar', orientation: 'h', name: cat,
+      x: sub.map(function (t) { return t.potential_savings; }),
+      y: sub.map(function (t) { return t.resource_name; }),
+      marker: { color: COLORS.category[cat] },
+      hovertemplate: '%{y}<br>$%{x:,.2f}<extra>' + cat + '</extra>'
+    });
+  });
+  h += '<div class="cols2"><div>' + categoryBarChart(visible, 'Potential Savings by Category', 380) + '</div><div>' +
+    chartSlot(traces, baseLayout('Top 10 Resources by Potential Savings', 380, {
+      barmode: 'relative',
+      xaxis: { title: { text: 'Savings ($/mo)' }, automargin: true },
+      yaxis: { type: 'category', categoryorder: 'array', categoryarray: names, automargin: true }
+    })) + '</div></div>';
+  return h;
+}
+
+function pctColor(v) {
+  if (v > 85) { return COLORS.green; }
+  if (v >= 60) { return COLORS.yellow; }
+  return COLORS.red;
+}
+
+function viewGovernance() {
+  var h = renderHeader('\uD83C\uDFF7\uFE0F Tag Governance', 'Required-tag compliance: Owner, CostCenter and Environment.');
+  var gov = computeTagGovernance(resources);
+  var pct = gov.tag_compliance_pct;
+  h += '<div class="grid k4">' +
+    kpiCard('Missing Owner Tags', String(gov.missing_owner), "Blank or 'unknown'", COLORS.red) +
+    kpiCard('Missing Cost Center Tags', String(gov.missing_cost_center), 'Cannot allocate cost', COLORS.red) +
+    kpiCard('Missing Environment Tags', String(gov.missing_environment), 'Prod/Stg/Dev unknown', COLORS.red) +
+    kpiCard('Tag Compliance', pct.toFixed(1) + '%', 'All 3 required tags present', pctColor(pct)) +
+    '</div>';
+
+  h += sectionHeader('Compliance Breakdown');
+  var tabs = [['Application', 'By Application'], ['Environment', 'By Environment'], ['CostCenter', 'By Cost Center']];
+  h += '<div class="tabs">' + tabs.map(function (t) {
+    return '<button type="button" class="tab-btn' + (state.govTab === t[0] ? ' active' : '') +
+      '" data-action="gov-tab" data-tab="' + t[0] + '">' + escapeHtml(t[1]) + '</button>';
+  }).join('') + '</div>';
+
+  var group = state.govTab;
+  var bd = computeComplianceBreakdown(resources, group);
+  if (bd.length === 0) {
+    h += infoMsg('No data available.');
+  } else {
+    var data = [{
+      type: 'bar',
+      x: bd.map(function (b) { return b.group_value; }),
+      y: bd.map(function (b) { return b.tag_compliance_pct; }),
+      marker: { color: bd.map(function (b) { return pctColor(b.tag_compliance_pct); }) },
+      text: bd.map(function (b) { return b.tag_compliance_pct.toFixed(0) + '%'; }),
+      textposition: 'outside',
+      customdata: bd.map(function (b) { return b.resource_count; }),
+      hovertemplate: '%{x}<br>%{y:.1f}% compliant<br>%{customdata} resources<extra></extra>'
+    }];
+    h += chartSlot(data, baseLayout('Tag Compliance by ' + group, 360, {
+      yaxis: { range: [0, 100], title: { text: 'Tag compliance %' } },
+      xaxis: { title: { text: group }, automargin: true }
+    }));
+  }
+
+  h += sectionHeader('Missing Tags by Type');
+  var mdata = [{
+    type: 'bar', x: ['Owner', 'CostCenter', 'Environment'],
+    y: [gov.missing_owner, gov.missing_cost_center, gov.missing_environment],
+    marker: { color: [COLORS.accent, COLORS.blue, COLORS.primary] },
+    text: [gov.missing_owner, gov.missing_cost_center, gov.missing_environment],
+    textposition: 'auto'
+  }];
+  h += chartSlot(mdata, baseLayout('Missing Tag Counts', 320, {
+    showlegend: false,
+    xaxis: { title: { text: 'Tag' } }, yaxis: { title: { text: 'Missing' } }
+  }));
+
+  h += sectionHeader('Non-Compliant Resources');
+  var nc = gov.noncompliant_table;
+  if (nc.length === 0) {
+    h += successMsg('All resources have the required tags.');
+  } else {
+    h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Resource Name</th><th>Resource Type</th>' +
+      '<th>Application</th><th>Environment</th><th>Missing Tags</th></tr></thead><tbody>';
+    for (var i = 0; i < nc.length; i++) {
+      h += '<tr><td>' + escapeHtml(nc[i].resource_name) + '</td><td>' + escapeHtml(nc[i].resource_type) + '</td><td>' +
+        escapeHtml(nc[i].Application) + '</td><td>' + escapeHtml(nc[i].Environment) + '</td><td>' +
+        escapeHtml(nc[i].missing_tags) + '</td></tr>';
+    }
+    h += '</tbody></table></div>';
+  }
+  return h;
+}
+
+var BAND_COLORS = { Green: '#2E9E5B', Yellow: '#E6B800', Red: '#D64545' };
+
+function viewOwnership() {
+  var h = renderHeader('\uD83D\uDC64 Ownership Intelligence',
+    'Suggested owners for untagged resources. Offline, rule-based simulation of AI recommendations.');
+  var recs = buildRecommendations(resources);
+  var bands = recs.map(function (r) { return confidenceBand(r.confidence); });
+  var nGreen = bands.filter(function (b) { return b === 'Green'; }).length;
+  var nRed = bands.filter(function (b) { return b === 'Red'; }).length;
+  var avg = recs.length ? sumArr(recs.map(function (r) { return r.confidence; })) / recs.length : 0.0;
+  h += '<div class="grid k4">' +
+    kpiCard('Untagged Resources', String(recs.length), 'Missing at least one tag', COLORS.blue) +
+    kpiCard('High Confidence', String(nGreen), 'Green: above 90%', COLORS.green) +
+    kpiCard('Needs Review', String(nRed), 'Red: below 70%', COLORS.red) +
+    kpiCard('Average Confidence', avg.toFixed(1) + '%', 'Across all suggestions', COLORS.accent) +
+    '</div>';
+
+  var spotName = 'ec2-prod-payments-01';
+  var spot = null;
+  for (var i = 0; i < recs.length; i++) { if (recs[i].name === spotName) { spot = recs[i]; break; } }
+  if (spot) {
+    h += sectionHeader('Spotlight');
+    h += '<div class="ai-card"><div class="ai-title">\uD83D\uDD26 ' + escapeHtml(spotName) + '</div>' +
+      '<div class="ai-body">Suggested Owner: <b>' + escapeHtml(spot.owner) + '</b> &nbsp; ' +
+      badge(spot.confidence + '% confidence', BAND_COLORS[confidenceBand(spot.confidence)]) +
+      '<br>Suggested Cost Center: ' + escapeHtml(spot.costCenter) +
+      ' &nbsp;|&nbsp; Suggested Application: ' + escapeHtml(spot.application) + '</div>' +
+      '<div class="ai-tag">' + escapeHtml(AI_SUMMARY_TEMPLATE_NOTE) + '</div></div>';
+  }
+
+  h += sectionHeader('Recommendations');
+  if (recs.length === 0) {
+    h += successMsg('No untagged resources. Nothing to recommend.');
+    return h;
+  }
+  h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Resource Name</th><th>Suggested Owner</th>' +
+    '<th>Confidence %</th><th>Suggested Cost Center</th><th>Suggested Application</th></tr></thead><tbody>';
+  for (var j = 0; j < recs.length; j++) {
+    var r = recs[j];
+    var band = bands[j];
+    var style = band === 'Green' ? 'background-color:#2E9E5B;color:#FFFFFF;font-weight:600;'
+      : (band === 'Yellow' ? 'background-color:#E6B800;color:#232F3E;font-weight:600;'
+        : 'background-color:#D64545;color:#FFFFFF;font-weight:600;');
+    h += '<tr><td>' + escapeHtml(r.name) + '</td><td>' + escapeHtml(r.owner) + '</td><td style="' + style + '">' +
+      r.confidence + '%</td><td>' + escapeHtml(r.costCenter) + '</td><td>' + escapeHtml(r.application) + '</td></tr>';
+  }
+  h += '</tbody></table></div>';
+  h += '<div>' + badge('Green: above 90%', BAND_COLORS.Green) + ' &nbsp; ' +
+    badge('Yellow: 70% to 90%', BAND_COLORS.Yellow) + ' &nbsp; ' + badge('Red: below 70%', BAND_COLORS.Red) + '</div>';
+
+  h += sectionHeader('Suggestions Overview');
+  var order = ['Green', 'Yellow', 'Red'];
+  var bandCounts = order.map(function (b) { return bands.filter(function (x) { return x === b; }).length; });
+  var present = order.filter(function (b, k) { return bandCounts[k] > 0; });
+  var presentCounts = bandCounts.filter(function (c) { return c > 0; });
+  var dist = [{
+    type: 'bar', x: present, y: presentCounts,
+    marker: { color: present.map(function (b) { return BAND_COLORS[b]; }) },
+    text: presentCounts, textposition: 'auto'
+  }];
+
+  var ownerCounts = {};
+  recs.forEach(function (r) { ownerCounts[r.owner] = (ownerCounts[r.owner] || 0) + 1; });
+  var owners = Object.keys(ownerCounts).sort(cmpStr);
+  owners.sort(function (a, b) { return ownerCounts[a] - ownerCounts[b]; }); // stable
+  var perOwner = [{
+    type: 'bar', orientation: 'h',
+    x: owners.map(function (o) { return ownerCounts[o]; }), y: owners,
+    marker: { color: COLORS.primary }
+  }];
+  h += '<div class="cols2"><div>' + chartSlot(dist, baseLayout('Confidence Distribution', 340, {
+    showlegend: false, xaxis: { title: { text: 'Band' } }, yaxis: { title: { text: 'Count' } }
+  })) + '</div><div>' + chartSlot(perOwner, baseLayout('Suggestions per Owner', 340, {
+    xaxis: { title: { text: 'Suggestions' } },
+    yaxis: { type: 'category', categoryorder: 'array', categoryarray: owners, automargin: true }
+  })) + '</div></div>';
+  return h;
+}
+
+var DONUT_STATUS_COLORS = { Pending: '#EAB308', Approved: '#22C55E', Rejected: '#EF4444', Escalated: '#F97316' };
+
+function viewApproval() {
+  var h = renderHeader('\u2705 Approval Workflow',
+    'Approve, reject or escalate savings. Every decision updates the whole app instantly.');
+  if (state.lastAction) { h += successMsg(state.lastAction); }
+
+  var items = wasteItems.map(function (w) {
+    return { w: w, status: statusOf(approvalStatus, w.resource_id) };
+  });
+  h += '<div class="grid k4">' + APPROVAL_STATUSES.map(function (s) {
+    var subset = items.filter(function (x) { return x.status === s; });
+    var val = sumArr(subset.map(function (x) { return x.w.potential_savings; }));
+    return kpiCard(s, String(subset.length), fmtMoney(val) + ' per month', COLORS.status[s]);
+  }).join('') + '</div>';
+
+  h += sectionHeader('Status Overview');
+  var counts = APPROVAL_STATUSES.map(function (s) { return items.filter(function (x) { return x.status === s; }).length; });
+  var totalItems = items.length;
+  var pendingCount = counts[APPROVAL_STATUSES.indexOf('Pending')];
+  var pendingPct = totalItems > 0 ? Math.round(pendingCount * 100 / totalItems) : 0;
+  var dNames = [], dLabels = [], dValues = [], dColors = [];
+  APPROVAL_STATUSES.forEach(function (s, i) {
+    if (counts[i] > 0) {
+      dNames.push(s);
+      dLabels.push(s + ' (' + counts[i] + ')');
+      dValues.push(counts[i]);
+      dColors.push(DONUT_STATUS_COLORS[s]);
+    }
+  });
+  h += '<div class="donut-card"><div class="donut-title">Items by Approval Status</div>' +
+    '<div class="donut-sub">' + totalItems + ' items in workflow</div>';
+  if (totalItems === 0) {
+    h += infoMsg('No items in the approval workflow yet.');
+  } else {
+    var donut = [{
+      type: 'pie', labels: dLabels, values: dValues, customdata: dNames,
+      hole: 0.62, sort: false, direction: 'clockwise',
+      domain: { x: [0.04, 0.58], y: [0.08, 0.92] },
+      marker: { colors: dColors, line: { color: '#FFFFFF', width: 2 } },
+      textinfo: 'none', showlegend: true,
+      hovertemplate: '%{customdata}: %{value} items (%{percent})<extra></extra>'
+    }];
+    var donutLayout = baseLayout(null, 300, {
+      margin: { l: 10, r: 10, t: 10, b: 10 },
+      showlegend: true,
+      legend: { orientation: 'v', x: 0.64, xanchor: 'left', y: 0.5, yanchor: 'middle', font: { size: 13 } },
+      annotations: [
+        { x: 0.31, y: 0.57, xref: 'paper', yref: 'paper', xanchor: 'center', yanchor: 'middle', showarrow: false,
+          text: '<b>' + pendingCount + '</b>', font: { size: 34, color: '#232F3E' } },
+        { x: 0.31, y: 0.46, xref: 'paper', yref: 'paper', xanchor: 'center', yanchor: 'middle', showarrow: false,
+          text: 'Pending Items', font: { size: 13, color: '#6B7685' } },
+        { x: 0.31, y: 0.39, xref: 'paper', yref: 'paper', xanchor: 'center', yanchor: 'middle', showarrow: false,
+          text: '<b>' + pendingPct + '%</b>', font: { size: 14, color: '#EAB308' } }
+      ]
+    });
+    h += chartSlot(donut, donutLayout);
+  }
+  h += '</div>';
+
+  h += sectionHeader('Review Queue');
+  h += '<div class="filter-label">Filter by status</div><div class="chips">' +
+    APPROVAL_STATUSES.map(function (s) { return chip('appr-status', s, s, state.apprStatusSel[s] === true); }).join('') +
+    '</div>';
+  h += '<div class="filter-label">Filter by category</div><div class="chips">' +
+    WASTE_CATEGORIES.map(function (c) { return chip('appr-cat', c, c, state.apprCatSel[c] === true); }).join('') +
+    '</div>';
+
+  var view = items.filter(function (x) {
+    return state.apprStatusSel[x.status] === true && state.apprCatSel[x.w.waste_category] === true;
+  });
+  view.sort(function (a, b) { return b.w.potential_savings - a.w.potential_savings; });
+  var pendingCount = view.filter(function (x) { return x.status === 'Pending'; }).length;
+  h += '<div style="margin:6px 0 14px 0;"><button type="button" class="btn" data-action="bulk-approve"' +
+    (pendingCount === 0 ? ' disabled' : '') + '>Approve all Pending in view (' + pendingCount + ')</button></div>';
+
+  if (view.length === 0) {
+    h += infoMsg('No items match the selected filters.');
+    return h;
+  }
+  h += '<div class="ahead"><div>Resource</div><div>Category</div><div>Potential Savings</div><div>Status</div><div></div></div>';
+  for (var i = 0; i < view.length; i++) {
+    var w = view[i].w, st = view[i].status;
+    var allowed = allowedActions(st);
+    h += '<div class="arow"><div class="aname"><b>' + escapeHtml(w.resource_name) + '</b><div class="caption">' +
+      escapeHtml(w.Application) + '</div></div><div>' + categoryBadge(w.waste_category) + '</div><div><b>' +
+      escapeHtml(fmtMoney(w.potential_savings)) + '</b> / mo</div><div>' + statusBadge(st) + '</div><div class="abtns">';
+    for (var a = 0; a < ACTION_TARGETS.length; a++) {
+      h += '<button type="button" class="btn" data-action="set-status" data-target="' + ACTION_TARGETS[a][1] +
+        '" data-rid="' + escapeHtml(w.resource_id) + '"' +
+        (allowed.indexOf(ACTION_TARGETS[a][0]) >= 0 ? '' : ' disabled') + '>' + ACTION_TARGETS[a][0] + '</button>';
+    }
+    h += '</div></div>';
+  }
+  return h;
+}
+
+function viewSavings() {
+  var h = renderHeader('\uD83D\uDCB0 Savings Realization', 'Track savings from identified, to approved, to realized.');
+  var s = computeSavings(wasteItems, approvalStatus);
+  var approved = s.approved_savings, realized = s.realized_savings;
+  var rate = approved > 0 ? 100.0 * realized / approved : 0.0;
+  h += '<div class="grid k4">' +
+    kpiCard('Potential Savings', fmtMoney(s.potential_savings), 'Pending + escalated', COLORS.yellow) +
+    kpiCard('Approved Savings', fmtMoney(approved), 'Approved items', COLORS.green) +
+    kpiCard('Realized Savings', fmtMoney(realized), 'Confirmed on the bill', COLORS.blue) +
+    kpiCard('Realization Rate', rate.toFixed(1) + '%', 'Realized / approved', COLORS.accent) +
+    '</div>';
+  h += '<div class="caption" style="margin-bottom:10px;">Annual run-rate of realized savings: ' +
+    escapeHtml(fmtMoney(realized * 12)) + ' (realized x 12)</div>';
+  h += sectionHeader('Savings Realization Journey');
+  h += journeyHtml();
+
+  var cmp = buildComparisonChartData(wasteItems, approvalStatus);
+  var labels = cmp.map(function (c) { return c[0]; });
+  var values = cmp.map(function (c) { return c[1]; });
+  var funnel = [{
+    type: 'funnel', y: labels, x: values,
+    text: values.map(function (v) { return fmtMoney(v); }), textinfo: 'text',
+    marker: { color: [COLORS.yellow, COLORS.green, COLORS.blue] }
+  }];
+
+  var trend = buildTrendSeries(trendHistory, wasteItems, approvalStatus);
+  var tlabels = trend.map(function (t) { return t.month_label; });
+  if (tlabels.length > 0) { tlabels[tlabels.length - 1] = tlabels[tlabels.length - 1] + ' (Current)'; }
+  var lines = [
+    ['potential_savings', 'Potential', COLORS.yellow],
+    ['approved_savings', 'Approved', COLORS.green],
+    ['realized_savings', 'Realized', COLORS.blue]
+  ].map(function (d) {
+    return {
+      type: 'scatter', mode: 'lines+markers', name: d[1],
+      x: tlabels, y: trend.map(function (t) { return t[d[0]]; }),
+      line: { color: d[2], width: 3 }, marker: { size: 8 }
+    };
+  });
+
+  h += '<div class="cols2"><div>' + chartSlot(funnel, baseLayout('Potential vs Approved vs Realized', 360)) +
+    '</div><div>' + chartSlot(lines, baseLayout('Six-Month Savings Trend', 360, {
+      yaxis: { title: { text: '$ per month' } },
+      legend: { orientation: 'h', y: -0.15 }
+    })) + '</div></div>';
+
+  h += sectionHeader('Approved vs Realized by Category');
+  var appr = wasteItems.filter(function (w) { return statusOf(approvalStatus, w.resource_id) === 'Approved'; });
+  if (appr.length === 0) {
+    h += infoMsg('No approved items yet. Approve items in the Approval Workflow to see realized savings.');
+    return h;
+  }
+  var pa = sumByCategory(appr, 'potential_savings');
+  var re = sumByCategory(appr, 'realized_savings');
+  var grouped = [
+    {
+      type: 'bar', name: 'Approved', x: pa.cats, y: pa.vals, marker: { color: COLORS.green },
+      text: pa.vals.map(function (v) { return fmtMoney(v); }), textposition: 'outside'
+    },
+    {
+      type: 'bar', name: 'Realized', x: re.cats, y: re.vals, marker: { color: COLORS.blue },
+      text: re.vals.map(function (v) { return fmtMoney(v); }), textposition: 'outside'
+    }
+  ];
+  h += chartSlot(grouped, baseLayout('Approved vs Realized Savings', 360, {
+    barmode: 'group', yaxis: { title: { text: '$ per month' } }
+  }));
+  return h;
+}
+
+var VIEW_RENDERERS = {
+  'Executive Dashboard': viewDashboard,
+  'Cloud Waste Detection': viewWaste,
+  'Tag Governance': viewGovernance,
+  'Ownership Intelligence': viewOwnership,
+  'Approval Workflow': viewApproval,
+  'Savings Realization': viewSavings
+};
+
+/* ======================================================================
+ * 9. Sidebar + render loop
+ * ==================================================================== */
+function renderSidebar() {
+  var pending = countStatus(approvalStatus, 'Pending');
+  var health = computeHealthScore(resources, wasteItems, approvalStatus);
+  var h = '<div class="sidebar-title">\u2601\uFE0F Smart Cloud Cost Saver</div>' +
+    '<div class="sidebar-caption">FinOps demo | offline sample data</div>' +
+    '<div class="nav-label">Navigate</div><nav id="nav">' +
+    VIEWS.map(function (v) {
+      return '<button type="button" class="nav-btn' + (state.view === v ? ' active' : '') +
+        '" data-action="nav" data-view="' + escapeHtml(v) + '">' + escapeHtml(v) + '</button>';
+    }).join('') + '</nav><hr class="sidebar-hr">' +
+    '<div class="side-stats"><div class="sidebar-stat">Pending approvals<br><b>' + pending + '</b></div>' +
+    '<div class="sidebar-stat">Health score<br><b>' + health + ' / 100</b><br>' + ratingPill(health, 'sm') + '</div></div>' +
+    '<div style="margin-top:10px;"><button type="button" class="reset-btn" data-action="reset">Reset demo</button></div>';
+  document.getElementById('sidebar').innerHTML = h;
+}
+
+function renderMain() {
+  purgeCharts();
+  var fn = VIEW_RENDERERS[state.view] || viewDashboard;
+  var html;
+  try {
+    html = fn();
+  } catch (e) {
+    html = '<div class="msg info">Something went wrong while rendering this view.</div>';
+    if (window.console && console.error) { console.error(e); }
+  }
+  html += footerHtml();
+  var y = window.pageYOffset || 0;
+  document.getElementById('main').innerHTML = html;
+  drawCharts();
+  if (y) { window.scrollTo(0, y); }
+}
+
+function render() {
+  renderSidebar();
+  renderMain();
+}
+
+/* ======================================================================
+ * 10. Event handling (delegation)
+ * ==================================================================== */
+document.addEventListener('click', function (ev) {
+  var target = ev.target;
+  if (!target || !target.closest) { return; }
+  var el = target.closest('[data-action]');
+  if (!el || el.disabled) { return; }
+  var action = el.getAttribute('data-action');
+  if (action === 'nav') {
+    var v = el.getAttribute('data-view');
+    if (VIEW_RENDERERS[v]) {
+      state.view = v;
+      render();
+      window.scrollTo(0, 0);
+    }
+  } else if (action === 'gov-tab') {
+    state.govTab = el.getAttribute('data-tab');
+    renderMain();
+  } else if (action === 'set-status') {
+    var rid = el.getAttribute('data-rid');
+    var newStatus = el.getAttribute('data-target');
+    var name = rid;
+    for (var i = 0; i < wasteItems.length; i++) {
+      if (wasteItems[i].resource_id === rid) { name = wasteItems[i].resource_name; break; }
+    }
+    if (setStatus(rid, newStatus)) { state.lastAction = name + ' set to ' + newStatus + '.'; }
+    else { state.lastAction = null; }
+    render();
+  } else if (action === 'bulk-approve') {
+    var view = wasteItems.filter(function (w) {
+      return state.apprStatusSel[statusOf(approvalStatus, w.resource_id)] === true &&
+        state.apprCatSel[w.waste_category] === true;
+    });
+    var applied = 0;
+    for (var j = 0; j < view.length; j++) {
+      var id = view[j].resource_id;
+      if (approvalStatus[id] === 'Pending' && setStatus(id, 'Approved')) { applied++; }
+    }
+    state.lastAction = 'Approved ' + applied + ' pending item' + (applied === 1 ? '' : 's') + '.';
+    render();
+  } else if (action === 'reset') {
+    resetApprovals();
+    state.lastAction = null;
+    render();
+  }
+});
+
+document.addEventListener('change', function (ev) {
+  var el = ev.target;
+  if (!el || !el.getAttribute) { return; }
+  var kind = el.getAttribute('data-change');
+  if (!kind) { return; }
+  var key = el.getAttribute('data-key');
+  var on = !!el.checked;
+  if (kind === 'waste-cat') { state.wasteSel[key] = on; }
+  else if (kind === 'appr-status') { state.apprStatusSel[key] = on; }
+  else if (kind === 'appr-cat') { state.apprCatSel[key] = on; }
+  else { return; }
+  renderMain();
+});
+
+render();
+</script>
+</body>
+</html>
